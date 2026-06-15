@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incubadora · Palworld Breeding Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0d1117; }
+  ::selection { background: #f59e0b44; }
+  input::placeholder { color: #525a66; }
+  @keyframes rise { from { opacity:0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  select option { background: #161b22; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect } = React;
+
+const PALS = [{"name":"Anubis","power":570,"rarity":"epic","lv":10},{"name":"Arsox","power":790,"rarity":"common","lv":4},{"name":"Astegon","power":150,"rarity":"epic","lv":9},{"name":"Azurmane","power":400,"rarity":"rare","lv":7},{"name":"Azurobe","power":500,"rarity":"rare","lv":7},{"name":"Azurobe Cryst","power":480,"rarity":"epic","lv":8},{"name":"Bastigor","power":170,"rarity":"epic","lv":8},{"name":"Beakon","power":220,"rarity":"rare","lv":6},{"name":"Beegarde","power":1070,"rarity":"common","lv":4},{"name":"Bellanoir","power":1,"rarity":"legendary","lv":20},{"name":"Bellanoir Libero","power":1,"rarity":"legendary","lv":20},{"name":"Blazamut","power":10,"rarity":"epic","lv":9},{"name":"Blazamut Ryu","power":9,"rarity":"epic","lv":10},{"name":"Blazehowl","power":710,"rarity":"rare","lv":7},{"name":"Blazehowl Noct","power":670,"rarity":"epic","lv":8},{"name":"Braloha","power":335,"rarity":"rare","lv":6},{"name":"Bristla","power":1320,"rarity":"common","lv":1},{"name":"Broncherry","power":860,"rarity":"rare","lv":7},{"name":"Broncherry Aqua","power":840,"rarity":"epic","lv":8},{"name":"Bushi","power":640,"rarity":"rare","lv":7},{"name":"Bushi Noct","power":650,"rarity":"rare","lv":7},{"name":"Caprity","power":930,"rarity":"common","lv":3},{"name":"Caprity Noct","power":855,"rarity":"common","lv":3},{"name":"Cattiva","power":1460,"rarity":"common","lv":1},{"name":"Cawgnito","power":1080,"rarity":"common","lv":3},{"name":"Celaray","power":870,"rarity":"common","lv":3},{"name":"Celaray Lux","power":830,"rarity":"common","lv":4},{"name":"Celesdir","power":815,"rarity":"rare","lv":6},{"name":"Chikipi","power":1500,"rarity":"common","lv":1},{"name":"Chillet","power":800,"rarity":"common","lv":4},{"name":"Chillet Ignis","power":790,"rarity":"rare","lv":5},{"name":"Cinnamoth","power":490,"rarity":"common","lv":4},{"name":"Cremis","power":1455,"rarity":"common","lv":1},{"name":"Croajiro","power":795,"rarity":"common","lv":4},{"name":"Croajiro Noct","power":765,"rarity":"rare","lv":5},{"name":"Cryolinx","power":130,"rarity":"rare","lv":7},{"name":"Cryolinx Terra","power":160,"rarity":"rare","lv":7},{"name":"Daedream","power":1230,"rarity":"common","lv":1},{"name":"Dazemu","power":675,"rarity":"rare","lv":5},{"name":"Dazzi","power":1210,"rarity":"common","lv":2},{"name":"Dazzi Noct","power":1115,"rarity":"common","lv":2},{"name":"Depresso","power":1380,"rarity":"common","lv":1},{"name":"Digtoise","power":850,"rarity":"rare","lv":5},{"name":"Dinossom","power":820,"rarity":"rare","lv":6},{"name":"Dinossom Lux","power":810,"rarity":"rare","lv":7},{"name":"Direhowl","power":1060,"rarity":"common","lv":2},{"name":"Dogen","power":665,"rarity":"rare","lv":6},{"name":"Dumud","power":895,"rarity":"common","lv":4},{"name":"Dumud Gild","power":855,"rarity":"rare","lv":5},{"name":"Eikthyrdeer","power":920,"rarity":"common","lv":4},{"name":"Eikthyrdeer Terra","power":900,"rarity":"rare","lv":6},{"name":"Elizabee","power":330,"rarity":"epic","lv":8},{"name":"Elphidran","power":540,"rarity":"rare","lv":7},{"name":"Elphidran Aqua","power":530,"rarity":"epic","lv":8},{"name":"Espada Encantada","power":1380,"rarity":"common","lv":3,"unverified":true},{"name":"Faleris","power":370,"rarity":"epic","lv":9},{"name":"Faleris Aqua","power":245,"rarity":"epic","lv":9},{"name":"Felbat","power":1010,"rarity":"rare","lv":6},{"name":"Fenglope","power":980,"rarity":"common","lv":3},{"name":"Fenglope Lux","power":835,"rarity":"common","lv":3},{"name":"Finsider","power":1295,"rarity":"common","lv":3},{"name":"Finsider Ignis","power":1255,"rarity":"common","lv":4},{"name":"Flambelle","power":1405,"rarity":"common","lv":1},{"name":"Flopie","power":1280,"rarity":"common","lv":1},{"name":"Foxcicle","power":760,"rarity":"rare","lv":5},{"name":"Foxparks","power":1400,"rarity":"common","lv":1},{"name":"Foxparks Cryst","power":1305,"rarity":"common","lv":1},{"name":"Frostallion","power":120,"rarity":"legendary","lv":20},{"name":"Frostallion Noct","power":100,"rarity":"legendary","lv":20},{"name":"Frostplume","power":655,"rarity":"common","lv":4},{"name":"Fuack","power":1330,"rarity":"common","lv":1},{"name":"Fuack Ignis","power":1290,"rarity":"common","lv":2},{"name":"Fuddler","power":1220,"rarity":"common","lv":1},{"name":"Galeclaw","power":1030,"rarity":"common","lv":2},{"name":"Geleia Azul","power":1490,"rarity":"common","lv":3,"unverified":true},{"name":"Geleia Luminosa","power":1500,"rarity":"common","lv":4,"unverified":true},{"name":"Geleia do Arco-íris","power":1320,"rarity":"common","lv":4,"unverified":true},{"name":"Geleia roxa","power":1390,"rarity":"common","lv":3,"unverified":true},{"name":"Geleia verde","power":1430,"rarity":"common","lv":3,"unverified":true},{"name":"Geleia vermelha","power":1405,"rarity":"common","lv":3,"unverified":true},{"name":"Ghangler","power":525,"rarity":"rare","lv":5},{"name":"Ghangler Ignis","power":505,"rarity":"rare","lv":6},{"name":"Gildane","power":505,"rarity":"epic","lv":8},{"name":"Gloopie","power":1195,"rarity":"rare","lv":5},{"name":"Gobfin","power":1090,"rarity":"common","lv":2},{"name":"Gobfin Ignis","power":1100,"rarity":"common","lv":3},{"name":"Gorirat","power":1040,"rarity":"rare","lv":5},{"name":"Gorirat Terra","power":1030,"rarity":"rare","lv":5},{"name":"Grintale","power":510,"rarity":"rare","lv":6},{"name":"Grizzbolt","power":200,"rarity":"epic","lv":8},{"name":"Gumoss","power":1240,"rarity":"common","lv":1},{"name":"Hangyu","power":1420,"rarity":"common","lv":1},{"name":"Hangyu Cryst","power":1422,"rarity":"common","lv":2},{"name":"Helzephyr","power":190,"rarity":"rare","lv":7},{"name":"Helzephyr Lux","power":180,"rarity":"epic","lv":8},{"name":"Herbil","power":1445,"rarity":"common","lv":3},{"name":"Hoocrates","power":1390,"rarity":"common","lv":1},{"name":"Icelyn","power":605,"rarity":"common","lv":4},{"name":"Incineram","power":590,"rarity":"common","lv":4},{"name":"Incineram Noct","power":580,"rarity":"rare","lv":5},{"name":"Jelliette","power":1385,"rarity":"common","lv":3},{"name":"Jellroy","power":1395,"rarity":"common","lv":3},{"name":"Jetragon","power":90,"rarity":"legendary","lv":20},{"name":"Jolthog","power":1370,"rarity":"common","lv":1},{"name":"Jolthog Cryst","power":1360,"rarity":"common","lv":2},{"name":"Jormuntide","power":310,"rarity":"epic","lv":8},{"name":"Jormuntide Ignis","power":315,"rarity":"epic","lv":9},{"name":"Katress","power":700,"rarity":"rare","lv":6},{"name":"Katress Ignis","power":690,"rarity":"rare","lv":6},{"name":"Kelpsea","power":1260,"rarity":"common","lv":1},{"name":"Kelpsea Ignis","power":1270,"rarity":"common","lv":2},{"name":"Kikit","power":1125,"rarity":"common","lv":4},{"name":"Killamari","power":1290,"rarity":"common","lv":1},{"name":"Killamari Primo","power":1250,"rarity":"common","lv":2},{"name":"Kingpaca","power":470,"rarity":"epic","lv":8},{"name":"Kingpaca Cryst","power":440,"rarity":"epic","lv":9},{"name":"Kitsun","power":830,"rarity":"rare","lv":6},{"name":"Kitsun Noct","power":735,"rarity":"rare","lv":6},{"name":"Knocklem","power":265,"rarity":"epic","lv":9},{"name":"Lamball","power":1470,"rarity":"common","lv":1},{"name":"Leezpunk","power":1120,"rarity":"common","lv":2},{"name":"Leezpunk Ignis","power":1140,"rarity":"common","lv":3},{"name":"Lifmunk","power":1430,"rarity":"common","lv":1},{"name":"Loupmoon","power":950,"rarity":"common","lv":3},{"name":"Loupmoon Cryst","power":805,"rarity":"common","lv":3},{"name":"Lovander","power":940,"rarity":"rare","lv":5},{"name":"Lullu","power":905,"rarity":"common","lv":4},{"name":"Lunaris","power":1110,"rarity":"rare","lv":6},{"name":"Lyleen","power":250,"rarity":"epic","lv":9},{"name":"Lyleen Noct","power":210,"rarity":"epic","lv":10},{"name":"Mammorest","power":300,"rarity":"epic","lv":8},{"name":"Mammorest Cryst","power":290,"rarity":"epic","lv":9},{"name":"Maraith","power":1150,"rarity":"rare","lv":6},{"name":"Mau","power":1480,"rarity":"common","lv":1},{"name":"Mau Cryst","power":1440,"rarity":"common","lv":2},{"name":"Melpaca","power":890,"rarity":"common","lv":3},{"name":"Menasting","power":260,"rarity":"epic","lv":9},{"name":"Menasting Terra","power":250,"rarity":"epic","lv":10},{"name":"Mimog","power":1200,"rarity":"rare","lv":7},{"name":"Morcego Luminoso","power":1250,"rarity":"common","lv":4,"unverified":true},{"name":"Morcego de Caverna","power":1340,"rarity":"common","lv":3,"unverified":true},{"name":"Mossanda","power":430,"rarity":"rare","lv":6},{"name":"Mossanda Lux","power":390,"rarity":"rare","lv":7},{"name":"Mozzarina","power":910,"rarity":"common","lv":2},{"name":"Munchill","power":1335,"rarity":"common","lv":3},{"name":"Necromus","power":70,"rarity":"legendary","lv":20},{"name":"Neptilius","power":90,"rarity":"legendary","lv":20},{"name":"Nitemary","power":705,"rarity":"rare","lv":6},{"name":"Nitewing","power":420,"rarity":"common","lv":3},{"name":"Nox","power":1180,"rarity":"rare","lv":6},{"name":"Nyafia","power":645,"rarity":"common","lv":4},{"name":"Olho Demoníaco","power":1390,"rarity":"common","lv":3,"unverified":true},{"name":"Olho de Cthulhu","power":1380,"rarity":"rare","lv":6,"unverified":true},{"name":"Omascul","power":630,"rarity":"common","lv":4},{"name":"Orserk","power":140,"rarity":"epic","lv":9},{"name":"Paladius","power":80,"rarity":"legendary","lv":20},{"name":"Palumba","power":455,"rarity":"common","lv":4},{"name":"Pengullet","power":1350,"rarity":"common","lv":1},{"name":"Pengullet Lux","power":1310,"rarity":"common","lv":2},{"name":"Penking","power":520,"rarity":"rare","lv":6},{"name":"Penking Lux","power":490,"rarity":"rare","lv":7},{"name":"Petallia","power":780,"rarity":"epic","lv":8},{"name":"Polapup","power":745,"rarity":"rare","lv":5},{"name":"Prixter","power":355,"rarity":"rare","lv":5},{"name":"Prunelia","power":755,"rarity":"rare","lv":5},{"name":"Pyrin","power":360,"rarity":"rare","lv":6},{"name":"Pyrin Noct","power":240,"rarity":"rare","lv":7},{"name":"Quivern","power":350,"rarity":"rare","lv":7},{"name":"Quivern Botan","power":340,"rarity":"epic","lv":8},{"name":"Ragnahawk","power":380,"rarity":"rare","lv":7},{"name":"Rayhound","power":740,"rarity":"rare","lv":5},{"name":"Reindrix","power":880,"rarity":"common","lv":4},{"name":"Relaxaurus","power":280,"rarity":"epic","lv":8},{"name":"Relaxaurus Lux","power":270,"rarity":"epic","lv":9},{"name":"Reptyro","power":320,"rarity":"rare","lv":6},{"name":"Reptyro Cryst","power":230,"rarity":"rare","lv":7},{"name":"Ribbuny","power":1310,"rarity":"common","lv":1},{"name":"Ribbuny Botan","power":1205,"rarity":"common","lv":1},{"name":"Robinquill","power":1020,"rarity":"rare","lv":5},{"name":"Robinquill Terra","power":1000,"rarity":"rare","lv":6},{"name":"Rooby","power":1155,"rarity":"common","lv":2},{"name":"Rushoar","power":1130,"rarity":"common","lv":1},{"name":"Selyne","power":345,"rarity":"epic","lv":9},{"name":"Shadowbeak","power":60,"rarity":"epic","lv":10},{"name":"Shroomer","power":720,"rarity":"common","lv":4},{"name":"Shroomer Noct","power":730,"rarity":"rare","lv":5},{"name":"Sibelyx","power":450,"rarity":"rare","lv":7},{"name":"Silvegis","power":215,"rarity":"epic","lv":8},{"name":"Smokie","power":1245,"rarity":"common","lv":2},{"name":"Sootseer","power":545,"rarity":"rare","lv":7},{"name":"Sparkit","power":1410,"rarity":"common","lv":1},{"name":"Splatterina","power":725,"rarity":"common","lv":4},{"name":"Starryon","power":365,"rarity":"rare","lv":7},{"name":"Surfent","power":560,"rarity":"common","lv":4},{"name":"Surfent Terra","power":550,"rarity":"rare","lv":5},{"name":"Suzaku","power":50,"rarity":"epic","lv":8},{"name":"Suzaku Aqua","power":30,"rarity":"epic","lv":9},{"name":"Swee","power":1300,"rarity":"common","lv":1},{"name":"Sweepa","power":410,"rarity":"rare","lv":6},{"name":"Tanzee","power":1250,"rarity":"common","lv":1},{"name":"Tarantriss","power":825,"rarity":"common","lv":3},{"name":"Teafant","power":1490,"rarity":"common","lv":1},{"name":"Tocotoco","power":1340,"rarity":"common","lv":1},{"name":"Tombat","power":750,"rarity":"rare","lv":5},{"name":"Turtacle","power":1105,"rarity":"common","lv":3},{"name":"Turtacle Terra","power":1065,"rarity":"common","lv":4},{"name":"Univolt","power":680,"rarity":"rare","lv":5},{"name":"Vaelet","power":1050,"rarity":"epic","lv":8},{"name":"Vanwyrm","power":660,"rarity":"common","lv":4},{"name":"Vanwyrm Cryst","power":620,"rarity":"rare","lv":5},{"name":"Verdash","power":990,"rarity":"epic","lv":8},{"name":"Vixy","power":1450,"rarity":"common","lv":2},{"name":"Warsect","power":340,"rarity":"epic","lv":8},{"name":"Warsect Terra","power":275,"rarity":"epic","lv":9},{"name":"Whalaska","power":445,"rarity":"rare","lv":7},{"name":"Whalaska Ignis","power":430,"rarity":"epic","lv":8},{"name":"Wixen","power":1160,"rarity":"rare","lv":6},{"name":"Wixen Noct","power":1150,"rarity":"rare","lv":6},{"name":"Woolipop","power":1190,"rarity":"common","lv":3},{"name":"Wumpo","power":460,"rarity":"rare","lv":7},{"name":"Wumpo Botan","power":480,"rarity":"epic","lv":8},{"name":"Xenogard","power":435,"rarity":"epic","lv":9},{"name":"Xenolord","power":265,"rarity":"epic","lv":8},{"name":"Xenovader","power":465,"rarity":"rare","lv":7},{"name":"Yakumo","power":945,"rarity":"common","lv":4}];
+const UNIQUES = [{"a":"Felbat","b":"Blazehowl","child":"Blazehowl Noct"},{"a":"Fuack","b":"Broncherry","child":"Broncherry Aqua"},{"a":"Rayhound","b":"Dinossom","child":"Dinossom Lux"},{"a":"Hangyu","b":"Eikthyrdeer","child":"Eikthyrdeer Terra"},{"a":"Surfent","b":"Elphidran","child":"Elphidran Aqua"},{"a":"Vanwyrm","b":"Anubis","child":"Faleris"},{"a":"Helzephyr","b":"Frostallion","child":"Frostallion Noct"},{"a":"Rooby","b":"Gobfin","child":"Gobfin Ignis"},{"a":"Rayhound","b":"Mossanda","child":"Grizzbolt"},{"a":"Swee","b":"Hangyu","child":"Hangyu Cryst"},{"a":"Reindrix","b":"Kingpaca","child":"Kingpaca Cryst"},{"a":"Foxcicle","b":"Reptyro","child":"Reptyro Cryst"},{"a":"Maraith","b":"Incineram","child":"Incineram Noct"},{"a":"Pengullet","b":"Jolthog","child":"Jolthog Cryst"},{"a":"Flambelle","b":"Leezpunk","child":"Leezpunk Ignis"},{"a":"Petallia","b":"Mossanda","child":"Lyleen"},{"a":"Menasting","b":"Lyleen","child":"Lyleen Noct"},{"a":"Wumpo","b":"Mammorest","child":"Mammorest Cryst"},{"a":"Pengullet","b":"Mau","child":"Mau Cryst"},{"a":"Grizzbolt","b":"Mossanda","child":"Mossanda Lux"},{"a":"Relaxaurus","b":"Grizzbolt","child":"Orserk"},{"a":"Katress","b":"Pyrin","child":"Pyrin Noct"},{"a":"Sparkit","b":"Relaxaurus","child":"Relaxaurus Lux"},{"a":"Fuddler","b":"Robinquill","child":"Robinquill Terra"},{"a":"Kitsun","b":"Astegon","child":"Shadowbeak"},{"a":"Dumud","b":"Surfent","child":"Surfent Terra"},{"a":"Jormuntide","b":"Suzaku","child":"Suzaku Aqua"},{"a":"Foxcicle","b":"Vanwyrm","child":"Vanwyrm Cryst"},{"a":"Frostallion","b":"Frostallion","child":"Frostallion"},{"a":"Jetragon","b":"Jetragon","child":"Jetragon"},{"a":"Jormuntide Ignis","b":"Jormuntide Ignis","child":"Jormuntide Ignis"},{"a":"Necromus","b":"Necromus","child":"Necromus"},{"a":"Paladius","b":"Paladius","child":"Paladius"}];
+const SELF_ONLY = ["Frostallion","Jetragon","Jormuntide Ignis","Necromus","Paladius"];
+const PASSIVES = [{"n":"Legend","t":"Rainbow","c":"combat"},{"n":"Demon God","t":"Rainbow","c":"combat"},{"n":"Ferocious","t":"+3","c":"combat"},{"n":"Musclehead","t":"+2","c":"combat"},{"n":"Vanguard","t":"+3","c":"combat"},{"n":"Brave","t":"+1","c":"combat"},{"n":"Aggressive","t":"+1","c":"combat"},{"n":"Hooligan","t":"+1","c":"combat"},{"n":"Sadist","t":"+1","c":"combat"},{"n":"Work Slave","t":"+1","c":"combat"},{"n":"Burly Body","t":"+3","c":"defense"},{"n":"Diamond Body","t":"Rainbow","c":"defense"},{"n":"Stronghold Strategist","t":"+3","c":"defense"},{"n":"Hard Skin","t":"+1","c":"defense"},{"n":"Masochist","t":"+1","c":"defense"},{"n":"Otherworldly Cells","t":"+1","c":"defense"},{"n":"Artisan","t":"+3","c":"work"},{"n":"Remarkable Craftsmanship","t":"Rainbow","c":"work"},{"n":"Serious","t":"+2","c":"work"},{"n":"Motivational Leader","t":"+2","c":"work"},{"n":"Lucky","t":"Rainbow","c":"work"},{"n":"Conceited","t":"+1","c":"work"},{"n":"Logging Foreman","t":"+3","c":"work"},{"n":"Mine Foreman","t":"+3","c":"work"},{"n":"Philanthropist","t":"+3","c":"work"},{"n":"Nocturnal","t":"+1","c":"work"},{"n":"Swift","t":"Rainbow","c":"move"},{"n":"Runner","t":"+2","c":"move"},{"n":"Nimble","t":"+1","c":"move"},{"n":"Flame Emperor","t":"+3","c":"element_atk"},{"n":"Earth Emperor","t":"+3","c":"element_atk"},{"n":"Lord of the Sea","t":"+3","c":"element_atk"},{"n":"Spirit Emperor","t":"+3","c":"element_atk"},{"n":"Lord of Lightning","t":"+3","c":"element_atk"},{"n":"Celestial Emperor","t":"+3","c":"element_atk"},{"n":"Lord of the Underworld","t":"+3","c":"element_atk"},{"n":"Ice Emperor","t":"+3","c":"element_atk"},{"n":"Divine Dragon","t":"+3","c":"element_atk"},{"n":"Siren of the Void","t":"Rainbow","c":"element_atk"},{"n":"Eternal Flame","t":"Rainbow","c":"element_atk"},{"n":"Invader","t":"Rainbow","c":"element_atk"},{"n":"Savior","t":"Rainbow","c":"element_atk"},{"n":"Lunker","t":"Rainbow","c":"element_atk"},{"n":"Pyromaniac","t":"+1","c":"element_atk"},{"n":"Capacitor","t":"+1","c":"element_atk"},{"n":"Coldblooded","t":"+1","c":"element_atk"},{"n":"Zen Mind","t":"+1","c":"element_atk"},{"n":"Power of Gaia","t":"+1","c":"element_atk"},{"n":"Hydromaniac","t":"+1","c":"element_atk"},{"n":"Blood of the Dragon","t":"+1","c":"element_atk"},{"n":"Veil of Darkness","t":"+1","c":"element_atk"},{"n":"Fragrant Foliage","t":"+1","c":"element_atk"},{"n":"Abnormal","t":"+1","c":"element_def"},{"n":"Dragonkiller","t":"+1","c":"element_def"},{"n":"Insulated Body","t":"+1","c":"element_def"},{"n":"Heated Body","t":"+1","c":"element_def"},{"n":"Botanical Barrier","t":"+1","c":"element_def"},{"n":"Cheery","t":"+1","c":"element_def"},{"n":"Waterproof","t":"+1","c":"element_def"},{"n":"Earthquake Resistant","t":"+1","c":"element_def"},{"n":"Suntan Lover","t":"+1","c":"element_def"},{"n":"Infinite Stamina","t":"+3","c":"mount"},{"n":"Eternal Engine","t":"Rainbow","c":"mount"},{"n":"Fit as a Fiddle","t":"+1","c":"mount"},{"n":"Sleek Stroke","t":"+1","c":"mount"},{"n":"Ace Swimmer","t":"+3","c":"mount"},{"n":"King of the Waves","t":"Rainbow","c":"mount"},{"n":"Workaholic","t":"+3","c":"sanity"},{"n":"Positive Thinker","t":"+1","c":"sanity"},{"n":"Heart of the Immovable King","t":"Rainbow","c":"sanity"},{"n":"Diet Lover","t":"+3","c":"utility"},{"n":"Dainty Eater","t":"+1","c":"utility"},{"n":"Mastery of Fasting","t":"Rainbow","c":"utility"},{"n":"Noble","t":"+3","c":"utility"},{"n":"Fine Furs","t":"+1","c":"utility"},{"n":"Impatient","t":"+1","c":"utility"},{"n":"Serenity","t":"+3","c":"utility"},{"n":"Vampiric","t":"Rainbow","c":"utility"},{"n":"Coward","t":"-1","c":"negative"},{"n":"Pacifist","t":"-3","c":"negative"},{"n":"Destructive","t":"-2","c":"negative"},{"n":"Unstable","t":"-1","c":"negative"},{"n":"Slacker","t":"-3","c":"negative"},{"n":"Brittle","t":"-3","c":"negative"},{"n":"Downtrodden","t":"-1","c":"negative"},{"n":"Glutton","t":"-1","c":"negative"},{"n":"Clumsy","t":"-1","c":"negative"},{"n":"Bottomless Stomach","t":"-2","c":"negative"},{"n":"Mercy Hit","t":"-1","c":"negative"},{"n":"Sickly","t":"-1","c":"negative"},{"n":"Shabby","t":"-1","c":"negative"},{"n":"Easygoing","t":"-1","c":"negative"}];
+const RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3 };
+const RARITY_LABEL = { common: "Comum", rare: "Incomum", epic: "Raro", legendary: "Lendário" };
+
+const POWER = {};
+PALS.forEach((p) => (POWER[p.name] = p.power));
+const BY_NAME = {};
+PALS.forEach((p) => (BY_NAME[p.name] = p));
+const SELF_SET = new Set(SELF_ONLY);
+
+const UNIQ_MAP = new Map();
+UNIQUES.forEach((u) => {
+  if (u.a === u.b) return;
+  UNIQ_MAP.set([u.a, u.b].sort().join("|"), u.child);
+});
+
+const SORTED = [...PALS].sort((a, b) => a.power - b.power);
+
+function childOf(a, b) {
+  const k = [a, b].sort().join("|");
+  if (UNIQ_MAP.has(k)) return UNIQ_MAP.get(k);
+  if (a === b && SELF_SET.has(a)) return a;
+  const target = Math.floor((POWER[a] + POWER[b] + 1) / 2);
+  let best = null, bd = Infinity;
+  for (const p of SORTED) {
+    if (SELF_SET.has(p.name)) continue;
+    const diff = Math.abs(p.power - target);
+    if (diff < bd) { bd = diff; best = p.name; }
+  }
+  return best;
+}
+
+let REV = null;
+function buildReverse() {
+  if (REV) return REV;
+  REV = new Map();
+  const names = PALS.map((p) => p.name);
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i; j < names.length; j++) {
+      const c = childOf(names[i], names[j]);
+      if (!REV.has(c)) REV.set(c, []);
+      REV.get(c).push([names[i], names[j]]);
+    }
+  }
+  return REV;
+}
+
+// A pal is an acceptable LEAF (obtained without breeding) if:
+//  - it's owned, OR
+//  - it's directly catchable. We treat all pals as catchable, but penalize by rarity.
+// The TARGET itself must be produced by breeding (never "just catch the target"),
+// unless the target is owned already.
+function findRoute(target, owned, mode) {
+  const rev = buildReverse();
+  if (!rev.has(target)) return null;
+  const ownedSet = new Set(owned);
+
+  const leafCost = (n) =>
+    ownedSet.has(n) ? 0 : (mode === "economic" ? RARITY_RANK[BY_NAME[n].rarity] + 1 : 1);
+
+  const memo = new Map();
+  const inProgress = new Set();
+
+  // plan(n): best way to OBTAIN n. May return a leaf (catch/own) or a breed tree.
+  function plan(n, depth, mustBreed) {
+    if (!mustBreed && ownedSet.has(n)) return { cost: 0, steps: 0, tree: { name: n, owned: true } };
+    const memoKey = n + (mustBreed ? "!" : "");
+    if (!mustBreed && memo.has(memoKey)) return memo.get(memoKey);
+    if (inProgress.has(n) || depth > 6) {
+      return { cost: leafCost(n), steps: 0, tree: { name: n, leaf: true } };
+    }
+    inProgress.add(n);
+
+    // baseline leaf (catch) — only allowed if not mustBreed
+    let best = mustBreed
+      ? { cost: Infinity, steps: Infinity, tree: null }
+      : { cost: leafCost(n), steps: 0, tree: { name: n, leaf: true } };
+
+    const pairs = (rev.get(n) || []).filter(([a, b]) => !(a === n || b === n));
+    const scored = pairs
+      .map(([a, b]) => {
+        const ra = ownedSet.has(a) ? -2 : RARITY_RANK[BY_NAME[a].rarity];
+        const rb = ownedSet.has(b) ? -2 : RARITY_RANK[BY_NAME[b].rarity];
+        return { a, b, score: ra + rb };
+      })
+      .sort((x, y) => x.score - y.score)
+      .slice(0, mode === "economic" ? 16 : 10);
+
+    for (const { a, b } of scored) {
+      const pa = plan(a, depth + 1, false);
+      const pb = plan(b, depth + 1, false);
+      if (!pa.tree || !pb.tree) continue;
+      const steps = pa.steps + pb.steps + 1;
+      const cost = mode === "efficient" ? steps : pa.cost + pb.cost + 1;
+      const cand = { cost, steps, tree: { name: n, via: [pa.tree, pb.tree] } };
+      const better = mode === "efficient"
+        ? cand.steps < best.steps
+        : cand.cost < best.cost;
+      if (better) best = cand;
+    }
+
+    inProgress.delete(n);
+    if (!mustBreed && best.tree) memo.set(memoKey, best);
+    return best;
+  }
+
+  const result = plan(target, 0, !ownedSet.has(target));
+  if (!result.tree) return null;
+  return result;
+}
+
+function treeToSteps(tree) {
+  const steps = [];
+  function walk(node) {
+    if (!node.via) return node.name;
+    const a = walk(node.via[0]);
+    const b = walk(node.via[1]);
+    steps.push({ a, b, child: node.name });
+    return node.name;
+  }
+  walk(tree);
+  return steps;
+}
+
+function collectLeaves(tree, acc = new Map()) {
+  if (!tree.via) {
+    const cur = acc.get(tree.name) || { name: tree.name, count: 0, owned: !!tree.owned };
+    cur.count++; acc.set(tree.name, cur);
+    return acc;
+  }
+  collectLeaves(tree.via[0], acc);
+  collectLeaves(tree.via[1], acc);
+  return acc;
+}
+
+// ---------- forward chain: from X to Y ----------
+// Cadeia contínua: X + parceiro -> resultado, resultado + parceiro -> ... -> Y.
+function findChain(start, goal, mode) {
+  if (start === goal) return { steps: [], total: 0 };
+  if (SELF_SET.has(goal)) return null; // self-combo: inalcançável por cadeia
+  const names = PALS.map((p) => p.name);
+  const dist = new Map(), prev = new Map(), stepCount = new Map();
+  dist.set(start, 0); stepCount.set(start, 0);
+  const pq = [{ pal: start, cost: 0 }];
+  const partnerCost = (p) => {
+    const base = mode === "efficient" ? 1 : RARITY_RANK[BY_NAME[p].rarity] + 1;
+    return base + RARITY_RANK[BY_NAME[p].rarity] * 0.001; // empate: prefere comum
+  };
+  while (pq.length) {
+    pq.sort((a, b) => a.cost - b.cost);
+    const { pal, cost } = pq.shift();
+    if (cost > (dist.get(pal) ?? Infinity)) continue;
+    if (pal === goal) break;
+    if ((stepCount.get(pal) ?? 0) > 8) continue;
+    for (const partner of names) {
+      if (partner === goal) continue;       // não usar o alvo como atalho
+      const child = childOf(pal, partner);
+      if (child === pal) continue;          // sem progresso
+      const isUniq = UNIQ_MAP.has([pal, partner].sort().join("|"));
+      const nc = cost + partnerCost(partner) - (isUniq ? 0.0005 : 0);
+      if (nc < (dist.get(child) ?? Infinity)) {
+        dist.set(child, nc);
+        stepCount.set(child, (stepCount.get(pal) ?? 0) + 1);
+        prev.set(child, { from: pal, partner });
+        pq.push({ pal: child, cost: nc });
+      }
+    }
+  }
+  if (!dist.has(goal)) return null;
+  const steps = []; let cur = goal;
+  while (cur !== start) {
+    const pr = prev.get(cur);
+    if (!pr) return null;
+    steps.unshift({ current: pr.from, partner: pr.partner, result: cur });
+    cur = pr.from;
+  }
+  return { steps, total: Math.round(dist.get(goal)) };
+}
+
+
+// ===================== UI =====================
+const RARITY_GLOW = { common: "#7d8590", rare: "#3b82f6", epic: "#a855f7", legendary: "#f59e0b" };
+const PASSIVE_TIP = [
+  "A espécie do filhote depende SÓ da rota (BreedPower / combos únicos).",
+  "A passive NÃO depende da rota — é herdada por probabilidade dos pais.",
+  "Para carregar uma passive até o alvo: garanta que ela esteja em pelo menos um dos pais em CADA cruzamento.",
+  "Com 1 pai portador a herança é provável; com os 2 portadores é quase certa.",
+  "Fixe a passive cedo num Pal-base e leve esse portador em todos os passos seguintes.",
+  "No passo final, o ideal é os DOIS pais terem a passive desejada.",
+];
+const FUNCTIONS = [
+  "Combate", "Montaria", "Kindling (Fogo)", "Watering (Água)", "Planting (Plantio)",
+  "Generating Electricity (Elétrico)", "Handiwork (Artesanato)", "Gathering (Coleta)",
+  "Lumbering (Madeira)", "Mining (Mineração)", "Medicine Production (Remédios)",
+  "Cooling (Refrigeração)", "Transporting (Transporte)", "Farming (Fazenda)", "Outros",
+];
+const TIER_COLOR = {
+  "Rainbow": "#f59e0b", "+3": "#a855f7", "+2": "#3b82f6", "+1": "#22c55e",
+  "-1": "#f97316", "-2": "#ef4444", "-3": "#dc2626",
+};
+const CAT_LABEL = {
+  combat: "Combate", defense: "Defesa", work: "Trabalho", move: "Movimento",
+  element_atk: "Dano elemental", element_def: "Resist. elemental", mount: "Montaria",
+  sanity: "Sanidade (SAN)", utility: "Utilidade", negative: "Negativas",
+};
+const CAT_ORDER = ["combat","defense","work","move","element_atk","element_def","mount","sanity","utility","negative"];
+const PASSIVE_BY_NAME = {};
+PASSIVES.forEach(p => PASSIVE_BY_NAME[p.n] = p);
+
+const LS = {
+  routes: "incubadora_routes_v1",
+  goals: "incubadora_goals_v1",
+};
+function lsGet(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch (e) { return false; }
+}
+
+function rarityStyle(name) {
+  const p = BY_NAME[name];
+  return p ? RARITY_GLOW[p.rarity] : "#7d8590";
+}
+
+function PalChip({ name }) {
+  const p = BY_NAME[name];
+  const c = rarityStyle(name);
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 10px", borderRadius: 6,
+      fontWeight: 600, fontSize: 13, background: c + "1f", color: c, border: "1px solid " + c + "55", whiteSpace: "nowrap",
+    }}>
+      {name}{p && p.unverified && <span title="Nome não verificado" style={{ fontSize: 10, opacity: 0.7 }}>⚠</span>}
+    </span>
+  );
+}
+
+function PassiveTag({ name }) {
+  const p = PASSIVE_BY_NAME[name];
+  const c = p ? (TIER_COLOR[p.t] || "#7d8590") : "#7d8590";
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 7,
+      fontSize: 13, fontWeight: 600, background: c + "1a", color: c, border: "1px solid " + c + "55",
+    }}>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.85 }}>{p ? p.t : "?"}</span>
+      {name}
+    </span>
+  );
+}
+
+function StepRow({ idx, a, b, child, highlight, tag, note }) {
+  const isUniq = UNIQ_MAP.has([a, b].sort().join("|"));
+  return (
+    <div style={{
+      display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap", padding: "11px 13px",
+      borderRadius: 10, marginBottom: 8,
+      background: highlight ? "rgba(245,158,11,0.08)" : "rgba(255,255,255,0.025)",
+      border: "1px solid " + (highlight ? "rgba(245,158,11,0.35)" : "rgba(255,255,255,0.07)"),
+    }}>
+      <span style={{
+        width: 24, height: 24, borderRadius: 6, flexShrink: 0,
+        background: highlight ? "#f59e0b" : "rgba(255,255,255,0.08)", color: highlight ? "#1a1d23" : "#9aa4b2",
+        display: "inline-flex", alignItems: "center", justifyContent: "center",
+        fontSize: 12, fontWeight: 800, fontFamily: "'JetBrains Mono',monospace",
+      }}>{idx}</span>
+      <PalChip name={a} />
+      {note && <span style={{ fontSize: 11, color: "#60a5fa", fontWeight: 600 }}>{note}</span>}
+      <span style={{ color: "#525a66", fontWeight: 700 }}>+</span>
+      <PalChip name={b} />
+      <span style={{ color: "#525a66", fontWeight: 700 }}>→</span>
+      <PalChip name={child} />
+      {tag && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 700 }}>{tag}</span>}
+      {isUniq && <span style={{
+        fontSize: 10, color: "#a855f7", fontWeight: 700, letterSpacing: 0.5, padding: "2px 7px",
+        borderRadius: 20, background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)",
+      }}>COMBO ÚNICO</span>}
+    </div>
+  );
+}
+
+function PartnerList({ items }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {items.map((l) => {
+        const c = rarityStyle(l.name);
+        return (
+          <span key={l.name} style={{
+            display: "inline-flex", alignItems: "center", gap: 7, padding: "6px 11px", borderRadius: 8,
+            fontSize: 13, fontWeight: 600,
+            background: l.owned ? "rgba(59,130,246,0.14)" : "rgba(255,255,255,0.03)",
+            border: "1px solid " + (l.owned ? "rgba(59,130,246,0.4)" : c + "44"),
+            color: l.owned ? "#93c5fd" : "#e6e9ef",
+          }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: c }} />
+            {l.owned ? "✓ " : ""}{l.name}{l.count > 1 ? " ×" + l.count : ""}
+            <span style={{ fontSize: 10.5, color: "#6b7280", fontWeight: 500 }}>
+              {l.owned ? "você tem" : (BY_NAME[l.name] ? RARITY_LABEL[BY_NAME[l.name].rarity] : "")}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function PassiveBox() {
+  return (
+    <div style={{ padding: "14px 16px", borderRadius: 12, background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.2)" }}>
+      <div style={{ fontSize: 12.5, fontWeight: 800, color: "#60a5fa", letterSpacing: 0.4, marginBottom: 9, textTransform: "uppercase" }}>
+        Carregando a passive até o alvo
+      </div>
+      <ol style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.65, color: "#b8c0cc" }}>
+        {PASSIVE_TIP.map((t, i) => <li key={i} style={{ marginBottom: 3 }}>{t}</li>)}
+      </ol>
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("target");
+  const [mode, setMode] = useState("economic");
+  // target
+  const [target, setTarget] = useState("");
+  const [owned, setOwned] = useState([]);
+  const [ownedInput, setOwnedInput] = useState("");
+  const [route, setRoute] = useState(null);
+  const [error, setError] = useState("");
+  const [showOwned, setShowOwned] = useState(false);
+  // chain
+  const [fromPal, setFromPal] = useState("");
+  const [toPal, setToPal] = useState("");
+  const [chain, setChain] = useState(null);
+  const [chainErr, setChainErr] = useState("");
+  // saved routes
+  const [routes, setRoutes] = useState([]);
+  // goals
+  const [goals, setGoals] = useState([]);
+  const [gPal, setGPal] = useState("");
+  const [gFunc, setGFunc] = useState(FUNCTIONS[0]);
+  const [gPassives, setGPassives] = useState([]);
+  const [gNote, setGNote] = useState("");
+  const [gPicker, setGPicker] = useState(false);
+  const [gErr, setGErr] = useState("");
+  const [toast, setToast] = useState("");
+
+  const names = useMemo(() => PALS.map((p) => p.name).sort(), []);
+
+  useEffect(() => {
+    setRoutes(lsGet(LS.routes, []));
+    setGoals(lsGet(LS.goals, []));
+  }, []);
+
+  function flash(m) { setToast(m); setTimeout(() => setToast(""), 2200); }
+  function saveRoutes(next) { setRoutes(next); if (!lsSet(LS.routes, next)) flash("Falha ao salvar."); }
+  function saveGoals(next) { setGoals(next); if (!lsSet(LS.goals, next)) flash("Falha ao salvar."); }
+
+  const ownedSuggest = useMemo(() => {
+    if (!ownedInput.trim()) return [];
+    const q = ownedInput.toLowerCase();
+    return names.filter((n) => n.toLowerCase().includes(q) && !owned.includes(n)).slice(0, 8);
+  }, [ownedInput, owned, names]);
+
+  function calc() {
+    setError("");
+    if (!target || !BY_NAME[target]) { setError("Escolha um Pal-alvo da lista."); setRoute(null); return; }
+    if (SELF_SET.has(target) && !owned.includes(target)) {
+      setError(target + " só nasce de " + target + " + " + target + ". Capture dois exemplares — não há rota a partir de outros Pals.");
+      setRoute(null); return;
+    }
+    const r = findRoute(target, owned, mode);
+    if (!r || !r.tree) { setError(target + " não sai de cruzamento — capture-o no mundo."); setRoute(null); return; }
+    setRoute({ ...r, steps: treeToSteps(r.tree), leaves: [...collectLeaves(r.tree).values()] });
+  }
+  function calcChain() {
+    setChainErr("");
+    if (!fromPal || !BY_NAME[fromPal]) { setChainErr("Escolha o Pal de partida."); setChain(null); return; }
+    if (!toPal || !BY_NAME[toPal]) { setChainErr("Escolha o Pal de destino."); setChain(null); return; }
+    if (fromPal === toPal) { setChainErr("Partida e destino são iguais."); setChain(null); return; }
+    if (SELF_SET.has(toPal)) { setChainErr(toPal + " só nasce de si mesmo. Não há cadeia até ele."); setChain(null); return; }
+    const r = findChain(fromPal, toPal, mode);
+    if (!r || !r.steps.length) { setChainErr("Sem cadeia de " + fromPal + " até " + toPal + " em até 8 passos."); setChain(null); return; }
+    setChain(r);
+  }
+  function addOwned(n) { if (!owned.includes(n)) setOwned([...owned, n]); setOwnedInput(""); }
+  function removeOwned(n) { setOwned(owned.filter((x) => x !== n)); }
+
+  function saveCurrentRoute() {
+    let entry;
+    if (tab === "target" && route) {
+      entry = { id: Date.now(), kind: "target", mode, target, steps: route.steps, leaves: route.leaves, title: target };
+    } else if (tab === "chain" && chain) {
+      entry = { id: Date.now(), kind: "chain", mode, fromPal, toPal, steps: chain.steps, title: fromPal + " → " + toPal };
+    } else { flash("Gere um caminho primeiro."); return; }
+    if (routes.some((s) => s.title === entry.title && s.kind === entry.kind && s.mode === entry.mode)) { flash("Já está salvo."); return; }
+    saveRoutes([entry, ...routes]); flash("Caminho salvo.");
+  }
+  function deleteRoute(id) { saveRoutes(routes.filter((s) => s.id !== id)); }
+
+  // ----- goals -----
+  function toggleGPassive(name) {
+    setGPassives((cur) => cur.includes(name) ? cur.filter((x) => x !== name) : (cur.length >= 4 ? cur : [...cur, name]));
+  }
+  function saveGoal() {
+    setGErr("");
+    if (!gPal || !BY_NAME[gPal]) { setGErr("Escolha um Pal."); return; }
+    const entry = { id: Date.now(), pal: gPal, func: gFunc, passives: [...gPassives], note: gNote.trim() };
+    saveGoals([entry, ...goals]);
+    setGPal(""); setGFunc(FUNCTIONS[0]); setGPassives([]); setGNote(""); setGPicker(false);
+    flash("Objetivo salvo.");
+  }
+  function deleteGoal(id) { saveGoals(goals.filter((g) => g.id !== id)); }
+
+  const passivesByCat = useMemo(() => {
+    const m = {}; PASSIVES.forEach((p) => { (m[p.c] = m[p.c] || []).push(p); }); return m;
+  }, []);
+
+  return (
+    <div style={{ minHeight: "100vh", background: "radial-gradient(1200px 600px at 70% -10%, #1c2733 0%, #0d1117 55%)", color: "#e6e9ef", fontFamily: "'DM Sans',system-ui,sans-serif" }}>
+      <div style={{ maxWidth: 940, margin: "0 auto", padding: "34px 20px 60px" }}>
+
+        {/* header */}
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 26 }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ fontSize: 30 }}>🥚</span>
+              <h1 style={{ margin: 0, fontFamily: "'Oswald',sans-serif", fontWeight: 700, fontSize: 34, letterSpacing: 1.5, textTransform: "uppercase", background: "linear-gradient(90deg,#f59e0b,#fcd34d)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Incubadora</h1>
+            </div>
+            <p style={{ margin: "5px 0 0 40px", fontSize: 13, color: "#7d8590" }}>Planejador de breeding · Palworld</p>
+          </div>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5, color: "#525a66", textAlign: "right", lineHeight: 1.7 }}>
+            <div><span style={{ color: "#f59e0b" }}>{PALS.length}</span> Pals</div>
+            <div><span style={{ color: "#a855f7" }}>{UNIQUES.length}</span> combos · <span style={{ color: "#22c55e" }}>{PASSIVES.length}</span> passivas</div>
+          </div>
+        </div>
+
+        {/* tabs */}
+        <div style={{ display: "flex", gap: 4, marginBottom: 22, borderBottom: "1px solid rgba(255,255,255,0.08)", flexWrap: "wrap" }}>
+          <TabBtn active={tab === "target"} onClick={() => setTab("target")} label="Criar um Pal" icon="🎯" />
+          <TabBtn active={tab === "chain"} onClick={() => setTab("chain")} label="De X até Y" icon="🔗" />
+          <TabBtn active={tab === "saved"} onClick={() => setTab("saved")} label="Meus caminhos" icon="📁" badge={routes.length || null} />
+          <TabBtn active={tab === "goals"} onClick={() => setTab("goals")} label="Objetivos" icon="⭐" badge={goals.length || null} />
+        </div>
+
+        {(tab === "target" || tab === "chain") && (
+          <div style={{ display: "flex", gap: 10, marginBottom: 18, flexWrap: "wrap" }}>
+            <ModePill active={mode === "economic"} onClick={() => setMode("economic")} title="Econômica" sub="Prioriza Pals comuns" icon="💰" />
+            <ModePill active={mode === "efficient"} onClick={() => setMode("efficient")} title="Eficiente" sub="Menos cruzamentos" icon="⚡" />
+          </div>
+        )}
+
+        {/* TARGET */}
+        {tab === "target" && (
+          <div style={{ animation: "rise .25s ease" }}>
+            <Field label="Pal-alvo — o que você quer criar">
+              <input list="pl" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Ex.: Anubis, Grizzbolt, Faleris…" style={inp} />
+            </Field>
+            <button onClick={() => setShowOwned(!showOwned)} style={linkBtn}>
+              {showOwned ? "▾" : "▸"} Pals que já tenho no Palbox ({owned.length}) — viram atalho
+            </button>
+            {showOwned && (
+              <div style={{ ...panel, marginTop: 10 }}>
+                <div style={{ position: "relative" }}>
+                  <input value={ownedInput} onChange={(e) => setOwnedInput(e.target.value)} placeholder="Buscar e adicionar…" style={inp} />
+                  {ownedSuggest.length > 0 && (
+                    <div style={dropdown}>
+                      {ownedSuggest.map((n) => (
+                        <div key={n} onClick={() => addOwned(n)} style={ddItem}
+                          onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
+                          onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}>
+                          <span style={{ width: 7, height: 7, borderRadius: "50%", background: rarityStyle(n), display: "inline-block", marginRight: 8 }} />{n}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 11 }}>
+                  {owned.length === 0 && <span style={{ fontSize: 12, color: "#525a66" }}>Nenhum Pal marcado.</span>}
+                  {owned.map((n) => <span key={n} onClick={() => removeOwned(n)} style={ownedChip}>{n} ✕</span>)}
+                </div>
+              </div>
+            )}
+            <button onClick={calc} style={cta}>Calcular linhagem</button>
+            {error && <div style={errBox}>{error}</div>}
+            {route && (
+              <div style={{ animation: "rise .3s ease" }}>
+                <StatBar items={[["Cruzamentos", route.steps.length], ["Pals-base", route.leaves.length], ["Modo", mode === "economic" ? "Econômico" : "Eficiente"]]} onSave={saveCurrentRoute} />
+                <SectionLabel n="01" text="Pals-base para ter ou capturar" />
+                <div style={{ marginBottom: 22 }}><PartnerList items={route.leaves} /></div>
+                <SectionLabel n="02" text="Passo a passo dos cruzamentos" />
+                <div style={{ marginBottom: 22 }}>
+                  {route.steps.map((s, i) => <StepRow key={i} idx={i + 1} a={s.a} b={s.b} child={s.child} highlight={s.child === target} tag={s.child === target ? "🎯 ALVO" : null} />)}
+                </div>
+                <SectionLabel n="03" text="Passive" /><PassiveBox />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* CHAIN */}
+        {tab === "chain" && (
+          <div style={{ animation: "rise .25s ease" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 12, alignItems: "end", marginBottom: 4 }}>
+              <Field label="Pal de partida (X)"><input list="pl" value={fromPal} onChange={(e) => setFromPal(e.target.value)} placeholder="Ex.: Lamball" style={inp} /></Field>
+              <div style={{ paddingBottom: 11, fontSize: 22, color: "#f59e0b" }}>→</div>
+              <Field label="Pal de destino (Y)"><input list="pl" value={toPal} onChange={(e) => setToPal(e.target.value)} placeholder="Ex.: Anubis" style={inp} /></Field>
+            </div>
+            <button onClick={calcChain} style={cta}>Traçar cadeia</button>
+            {chainErr && <div style={errBox}>{chainErr}</div>}
+            {chain && (
+              <div style={{ animation: "rise .3s ease" }}>
+                <StatBar items={[["Cruzamentos", chain.steps.length], ["De", fromPal], ["Até", toPal]]} onSave={saveCurrentRoute} />
+                <SectionLabel n="01" text="Parceiros necessários" />
+                <div style={{ marginBottom: 22 }}>
+                  <PartnerList items={(() => { const m = {}; chain.steps.forEach((s) => m[s.partner] = (m[s.partner] || 0) + 1); return Object.entries(m).map(([name, count]) => ({ name, count, owned: false })); })()} />
+                </div>
+                <SectionLabel n="02" text={"Cadeia · " + fromPal + " → " + toPal} />
+                <div style={{ marginBottom: 22 }}>
+                  {chain.steps.map((s, i) => <StepRow key={i} idx={i + 1} a={s.current} b={s.partner} child={s.result} highlight={s.result === toPal} tag={s.result === toPal ? "🎯 DESTINO" : null} note={i === 0 ? "seu X" : null} />)}
+                </div>
+                <SectionLabel n="03" text="Passive" /><PassiveBox />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* SAVED */}
+        {tab === "saved" && (
+          <div style={{ animation: "rise .25s ease" }}>
+            {routes.length === 0 && (
+              <div style={{ ...panel, textAlign: "center", padding: "40px 20px", color: "#7d8590" }}>
+                <div style={{ fontSize: 28, marginBottom: 8 }}>📁</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#b8c0cc" }}>Nenhum caminho salvo</div>
+                <div style={{ fontSize: 12.5, marginTop: 4 }}>Gere uma linhagem ou cadeia e toque em <b>Salvar caminho</b>.</div>
+              </div>
+            )}
+            {routes.map((s) => (
+              <div key={s.id} style={{ ...panel, marginBottom: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.5, padding: "3px 8px", borderRadius: 5, background: s.kind === "chain" ? "rgba(96,165,250,0.15)" : "rgba(245,158,11,0.15)", color: s.kind === "chain" ? "#60a5fa" : "#f59e0b" }}>{s.kind === "chain" ? "🔗 X→Y" : "🎯 ALVO"}</span>
+                    <span style={{ fontFamily: "'Oswald',sans-serif", fontSize: 19, fontWeight: 600, letterSpacing: 0.5 }}>{s.title}</span>
+                    <span style={{ fontSize: 11, color: "#525a66" }}>{s.mode === "economic" ? "econômico" : "eficiente"} · {s.steps.length} cruzamento{s.steps.length > 1 ? "s" : ""}</span>
+                  </div>
+                  <button onClick={() => deleteRoute(s.id)} style={delBtn}>Excluir</button>
+                </div>
+                {s.steps.map((st, i) => st.result !== undefined
+                  ? <StepRow key={i} idx={i + 1} a={st.current} b={st.partner} child={st.result} highlight={i === s.steps.length - 1} note={i === 0 ? "seu X" : null} />
+                  : <StepRow key={i} idx={i + 1} a={st.a} b={st.b} child={st.child} highlight={i === s.steps.length - 1} />)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* GOALS */}
+        {tab === "goals" && (
+          <div style={{ animation: "rise .25s ease" }}>
+            <div style={{ ...panel, marginBottom: 22 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#f59e0b", letterSpacing: 0.4, marginBottom: 14, textTransform: "uppercase" }}>Novo Pal perfeito</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+                <Field label="Pal"><input list="pl" value={gPal} onChange={(e) => setGPal(e.target.value)} placeholder="Ex.: Jetragon" style={inp} /></Field>
+                <Field label="Função pretendida">
+                  <select value={gFunc} onChange={(e) => setGFunc(e.target.value)} style={inp}>
+                    {FUNCTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
+                  </select>
+                </Field>
+              </div>
+              <Field label={"Passivas desejadas (" + gPassives.length + "/4)"}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 8, minHeight: 4 }}>
+                  {gPassives.map((n) => <span key={n} onClick={() => toggleGPassive(n)} style={{ cursor: "pointer" }}><PassiveTag name={n} /></span>)}
+                  {gPassives.length === 0 && <span style={{ fontSize: 12, color: "#525a66" }}>Nenhuma selecionada — toque abaixo para escolher.</span>}
+                </div>
+                <button onClick={() => setGPicker(!gPicker)} style={ioBtn}>{gPicker ? "Fechar lista" : "Escolher passivas"}</button>
+              </Field>
+              {gPicker && (
+                <div style={{ marginTop: 12, maxHeight: 340, overflowY: "auto", padding: 12, background: "rgba(0,0,0,0.2)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.07)" }}>
+                  {CAT_ORDER.map((cat) => (
+                    <div key={cat} style={{ marginBottom: 14 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: "#7d8590", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 7 }}>{CAT_LABEL[cat]}</div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                        {(passivesByCat[cat] || []).map((p) => {
+                          const sel = gPassives.includes(p.n);
+                          const full = gPassives.length >= 4 && !sel;
+                          const c = TIER_COLOR[p.t] || "#7d8590";
+                          return (
+                            <span key={p.n} onClick={() => !full && toggleGPassive(p.n)} title={full ? "Máximo de 4" : ""}
+                              style={{ cursor: full ? "not-allowed" : "pointer", opacity: full ? 0.4 : 1, display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 7, fontSize: 12.5, fontWeight: 600,
+                                background: sel ? c + "2a" : "rgba(255,255,255,0.03)", color: sel ? c : "#b8c0cc", border: "1px solid " + (sel ? c : "rgba(255,255,255,0.1)") }}>
+                              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9.5, opacity: 0.8 }}>{p.t}</span>{p.n}{sel ? " ✓" : ""}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ marginTop: 12 }}>
+                <Field label="Nota (opcional)"><input value={gNote} onChange={(e) => setGNote(e.target.value)} placeholder="Ex.: prioridade alta, time de raid…" style={inp} /></Field>
+              </div>
+              {gErr && <div style={errBox}>{gErr}</div>}
+              <button onClick={saveGoal} style={{ ...cta, margin: "4px 0 0" }}>Salvar objetivo</button>
+            </div>
+
+            {goals.length === 0 && (
+              <div style={{ textAlign: "center", padding: "20px", color: "#7d8590", fontSize: 12.5 }}>Seus Pals perfeitos aparecerão aqui.</div>
+            )}
+            {goals.map((g) => (
+              <div key={g.id} style={{ ...panel, marginBottom: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <PalChip name={g.pal} />
+                    <span style={{ fontSize: 11.5, fontWeight: 700, padding: "3px 9px", borderRadius: 20, background: "rgba(34,197,94,0.12)", color: "#22c55e", border: "1px solid rgba(34,197,94,0.3)" }}>{g.func}</span>
+                  </div>
+                  <button onClick={() => deleteGoal(g.id)} style={delBtn}>Excluir</button>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: g.note ? 10 : 0 }}>
+                  {g.passives.length === 0 && <span style={{ fontSize: 12, color: "#525a66" }}>Sem passivas definidas.</span>}
+                  {g.passives.map((n) => <PassiveTag key={n} name={n} />)}
+                  {Array.from({ length: 4 - g.passives.length }).map((_, i) => (
+                    <span key={"e" + i} style={{ padding: "5px 11px", borderRadius: 7, fontSize: 12, color: "#3a424e", border: "1px dashed rgba(255,255,255,0.12)" }}>vazio</span>
+                  ))}
+                </div>
+                {g.note && <div style={{ fontSize: 12.5, color: "#9aa4b2", fontStyle: "italic" }}>“{g.note}”</div>}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <datalist id="pl">{names.map((n) => <option key={n} value={n} />)}</datalist>
+
+        <div style={{ marginTop: 34, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,0.07)", fontSize: 11, color: "#525a66", lineHeight: 1.7 }}>
+          Base pré-Feybreak (Sakurajima). Filhote = Pal com BreedPower mais próximo de ⌊(P1+P2+1)/2⌋, salvo combos únicos.
+          Caminhos e objetivos salvos no navegador (localStorage) deste dispositivo. Pals com ⚠ têm nome não verificado.
+        </div>
+      </div>
+      {toast && (
+        <div style={{ position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", background: "#1c2733", border: "1px solid rgba(245,158,11,0.4)", color: "#fcd34d", padding: "11px 20px", borderRadius: 10, fontSize: 13.5, fontWeight: 600, boxShadow: "0 8px 30px rgba(0,0,0,0.5)", zIndex: 100, animation: "rise .2s ease" }}>{toast}</div>
+      )}
+    </div>
+  );
+}
+
+function TabBtn({ active, onClick, label, icon, badge }) {
+  return (
+    <button onClick={onClick} style={{ position: "relative", padding: "11px 14px", border: "none", background: "none", cursor: "pointer", fontSize: 14, fontWeight: 700, fontFamily: "'DM Sans',sans-serif", color: active ? "#f59e0b" : "#7d8590", borderBottom: "2px solid " + (active ? "#f59e0b" : "transparent"), marginBottom: -1 }}>
+      <span style={{ marginRight: 6 }}>{icon}</span>{label}
+      {badge ? <span style={{ marginLeft: 7, fontSize: 11, fontFamily: "'JetBrains Mono',monospace", background: "rgba(245,158,11,0.2)", color: "#f59e0b", padding: "1px 6px", borderRadius: 10 }}>{badge}</span> : null}
+    </button>
+  );
+}
+function ModePill({ active, onClick, title, sub, icon }) {
+  return (
+    <button onClick={onClick} style={{ flex: 1, minWidth: 150, textAlign: "left", padding: "11px 14px", borderRadius: 10, cursor: "pointer", border: "1px solid " + (active ? "#f59e0b" : "rgba(255,255,255,0.1)"), background: active ? "rgba(245,158,11,0.1)" : "rgba(255,255,255,0.02)" }}>
+      <div style={{ fontSize: 14, fontWeight: 700, color: active ? "#fcd34d" : "#e6e9ef" }}>{icon} {title}</div>
+      <div style={{ fontSize: 11.5, color: active ? "#d4a843" : "#7d8590", marginTop: 1 }}>{sub}</div>
+    </button>
+  );
+}
+function Field({ label, children }) { return (<div style={{ marginBottom: 14 }}><label style={lbl}>{label}</label>{children}</div>); }
+function SectionLabel({ n, text }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, fontWeight: 700, color: "#f59e0b" }}>{n}</span>
+      <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0.3, color: "#b8c0cc", textTransform: "uppercase" }}>{text}</span>
+      <span style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.07)" }} />
+    </div>
+  );
+}
+function StatBar({ items, onSave }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 22, flexWrap: "wrap", marginBottom: 22, padding: "14px 18px", borderRadius: 12, background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.07)" }}>
+      {items.map(([label, value], i) => (
+        <div key={i}>
+          <div style={{ fontFamily: "'Oswald',sans-serif", fontSize: 24, fontWeight: 700, color: "#f59e0b", lineHeight: 1 }}>{value}</div>
+          <div style={{ fontSize: 10.5, color: "#7d8590", fontWeight: 600, letterSpacing: 0.5, textTransform: "uppercase", marginTop: 3 }}>{label}</div>
+        </div>
+      ))}
+      <button onClick={onSave} style={{ marginLeft: "auto", padding: "9px 16px", borderRadius: 8, cursor: "pointer", border: "1px solid rgba(245,158,11,0.45)", background: "rgba(245,158,11,0.12)", color: "#fcd34d", fontSize: 13, fontWeight: 700 }}>★ Salvar caminho</button>
+    </div>
+  );
+}
+
+const lbl = { display: "block", fontSize: 12, fontWeight: 600, color: "#9aa4b2", marginBottom: 7, letterSpacing: 0.2 };
+const inp = { width: "100%", padding: "11px 13px", borderRadius: 9, fontSize: 14, outline: "none", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", color: "#e6e9ef", fontFamily: "'DM Sans',sans-serif" };
+const panel = { padding: 15, background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 };
+const cta = { width: "100%", padding: "13px", borderRadius: 10, border: "none", cursor: "pointer", background: "linear-gradient(90deg,#f59e0b,#f7b733)", color: "#1a1d23", fontWeight: 800, fontSize: 15, letterSpacing: 0.3, margin: "8px 0 18px", boxShadow: "0 6px 20px rgba(245,158,11,0.25)" };
+const linkBtn = { background: "none", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600, color: "#60a5fa", padding: 0 };
+const errBox = { padding: 13, background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.35)", borderRadius: 10, color: "#fca5a5", fontSize: 13.5, marginBottom: 18 };
+const dropdown = { position: "absolute", top: "100%", left: 0, right: 0, zIndex: 10, background: "#161b22", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 9, marginTop: 3, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,0.5)" };
+const ddItem = { padding: "9px 12px", cursor: "pointer", fontSize: 13, color: "#e6e9ef", display: "flex", alignItems: "center" };
+const ownedChip = { cursor: "pointer", padding: "4px 10px", borderRadius: 7, fontSize: 13, background: "rgba(59,130,246,0.16)", color: "#93c5fd", fontWeight: 600, border: "1px solid rgba(59,130,246,0.3)" };
+const delBtn = { padding: "6px 12px", borderRadius: 7, cursor: "pointer", border: "1px solid rgba(248,113,113,0.3)", background: "rgba(248,113,113,0.08)", color: "#fca5a5", fontSize: 12.5, fontWeight: 600 };
+const ioBtn = { padding: "9px 15px", borderRadius: 8, cursor: "pointer", border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.04)", color: "#e6e9ef", fontSize: 13, fontWeight: 600 };
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
